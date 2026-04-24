@@ -1,6 +1,7 @@
 package com.securityparking.api.service;
 
-import com.securityparking.api.exception.ConflictException;
+import com.securityparking.api.dto.PessoaRequestDTO;
+import com.securityparking.api.dto.PessoaResponseDTO;
 import com.securityparking.api.exception.ResourceNotFoundException;
 import com.securityparking.api.model.Pessoa;
 import com.securityparking.api.model.Veiculo;
@@ -19,48 +20,53 @@ public class PessoaService {
 
     private final PessoaRepository repository;
     private final VeiculoRepository veiculoRepository;
-
     private final RoleRepository roleRepository;
 
     @Transactional
-    public Pessoa salvar(Pessoa pessoa) {
-        return repository.save(pessoa);
+    public PessoaResponseDTO salvar(PessoaRequestDTO request) {
+        Pessoa pessoa = Pessoa.builder().nome(request.nome()).build();
+        Pessoa saved = repository.save(pessoa);
+        return PessoaResponseDTO.fromEntity(saved);
     }
 
-    public List<Pessoa> listarTodas() {
-        return repository.findAll();
+    public List<PessoaResponseDTO> listarTodas() {
+        return repository.findAll().stream()
+            .map(PessoaResponseDTO::fromEntity)
+            .toList();
     }
 
     @Transactional
-    public Pessoa vincularVeiculo(Long idPessoa, String placa) {
+    public String vincularVeiculo(Long idPessoa, String placa) {
         Pessoa pessoa = repository.findById(idPessoa)
                 .orElseThrow(() -> new ResourceNotFoundException("Pessoa não encontrada"));
-        
+
         Veiculo veiculo = veiculoRepository.findById(placa)
                 .orElseThrow(() -> new ResourceNotFoundException("Veículo não encontrado"));
 
         if (pessoa.getVeiculos().contains(veiculo)) {
-            throw new ConflictException("Vínculo já existente");
+            return "Vínculo já existente";
         }
 
         pessoa.getVeiculos().add(veiculo);
-        return repository.save(pessoa);
+        repository.save(pessoa);
+        return String.format("Veículo %s vinculado à pessoa %s com sucesso", placa, pessoa.getNome());
     }
 
     @Transactional
-    public Pessoa vincularRole(Long idPessoa, Long idRole) {
+    public String vincularRole(Long idPessoa, Long idRole) {
         Pessoa pessoa = repository.findById(idPessoa)
                 .orElseThrow(() -> new ResourceNotFoundException("Pessoa não encontrada"));
-        
+
         com.securityparking.api.model.Role role = roleRepository.findById(idRole)
                 .orElseThrow(() -> new ResourceNotFoundException("Role não encontrada"));
 
         if (pessoa.getRoles().contains(role)) {
-            throw new ConflictException("Vínculo já existente");
+            return "Vínculo já existente";
         }
 
         pessoa.getRoles().add(role);
-        return repository.save(pessoa);
+        repository.save(pessoa);
+        return String.format("Role %s vinculada à pessoa %s com sucesso", role.getFuncao(), pessoa.getNome());
     }
 
     @Transactional

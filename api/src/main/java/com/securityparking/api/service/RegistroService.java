@@ -1,5 +1,6 @@
 package com.securityparking.api.service;
 
+import com.securityparking.api.dto.RegistroResponseDTO;
 import com.securityparking.api.model.Registro;
 import com.securityparking.api.model.StatusRegistro;
 import com.securityparking.api.repository.RegistroRepository;
@@ -17,19 +18,24 @@ public class RegistroService {
 
     private final RegistroRepository repository;
 
-    public List<Registro> listarTodos(String placa, LocalDate data) {
+    public List<RegistroResponseDTO> listarTodos(String placa, LocalDate data) {
+        List<Registro> registros;
         if (placa != null && !placa.isBlank()) {
-            return repository.findAllByPlacaOrderByTimestampDesc(placa);
-        }
-        if (data != null) {
+            registros = repository.findAllByPlacaOrderByTimestampDesc(placa);
+        } else if (data != null) {
             OffsetDateTime startDate = data.atStartOfDay(ZoneOffset.UTC).toOffsetDateTime();
             OffsetDateTime endDate = data.plusDays(1).atStartOfDay(ZoneOffset.UTC).toOffsetDateTime();
-            return repository.findAllByTimestampBetweenOrderByTimestampDesc(startDate, endDate);
+            registros = repository.findAllByTimestampBetweenOrderByTimestampDesc(startDate, endDate);
+        } else {
+            registros = repository.findAllByOrderByTimestampDesc();
         }
-        return repository.findAllByOrderByTimestampDesc();
+        return registros.stream().map(RegistroResponseDTO::fromEntity).toList();
     }
 
-    public List<Registro> listarAtivos() {
-        return repository.findAllByStatusOrderByTimestampDesc(StatusRegistro.EM_ANDAMENTO);
+    public List<RegistroResponseDTO> listarAtivos() {
+        return repository.findAllByStatusOrderByTimestampDesc(StatusRegistro.EM_ANDAMENTO)
+            .stream()
+            .map(RegistroResponseDTO::fromEntity)
+            .toList();
     }
 }

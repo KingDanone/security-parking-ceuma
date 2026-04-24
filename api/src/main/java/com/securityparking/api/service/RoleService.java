@@ -1,5 +1,7 @@
 package com.securityparking.api.service;
 
+import com.securityparking.api.dto.RoleRequestDTO;
+import com.securityparking.api.dto.RoleResponseDTO;
 import com.securityparking.api.model.Role;
 import com.securityparking.api.repository.RoleRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,11 +17,15 @@ public class RoleService {
     private final RoleRepository repository;
 
     @Transactional
-    public Role salvar(Role role) {
-        return repository.save(role);
+    public RoleResponseDTO salvar(RoleRequestDTO request) {
+        Role role = Role.builder().funcao(request.funcao()).build();
+        Role saved = repository.save(role);
+        return RoleResponseDTO.fromEntity(saved);
     }
 
-    public List<Role> listarTodas() {
-        return repository.findAll();
+    public List<RoleResponseDTO> listarTodas() {
+        return repository.findAll().stream()
+            .map(RoleResponseDTO::fromEntity)
+            .toList();
     }
 }
