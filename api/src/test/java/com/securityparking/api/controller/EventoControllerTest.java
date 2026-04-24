@@ -1,0 +1,138 @@
+package com.securityparking.api.controller;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class EventoControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    @DisplayName("Deve processar evento de ENTRADA com sucesso")
+    void deveProcessarEntradaComSucesso() throws Exception {
+        String json = """
+                {
+                  "idEvento": "cam01-ENT-001",
+                  "tipo": "ENTRADA",
+                  "placa": "ABC1D23",
+                  "timestamp": "2026-04-01T14:30:00-03:00",
+                  "idCamera": "CAM-PORTAO-01"
+                }
+                """;
+
+        mockMvc.perform(post("/api/eventos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.idEvento").value("cam01-ENT-001"))
+                .andExpect(jsonPath("$.status").value("EM_ANDAMENTO"));
+    }
+
+    @Test
+    @DisplayName("Deve processar evento de SAIDA com sucesso quando houver entrada ativa")
+    void deveProcessarSaidaComSucesso() throws Exception {
+        // 1. Registrar Entrada
+        String entradaJson = """
+                {
+                  "idEvento": "cam01-ENT-999",
+                  "tipo": "ENTRADA",
+                  "placa": "XYZ9K88",
+                  "timestamp": "2026-04-01T14:30:00-03:00",
+                  "idCamera": "CAM-01"
+                }
+                """;
+        mockMvc.perform(post("/api/eventos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(entradaJson))
+                .andExpect(status().isCreated());
+
+        // 2. Registrar Saída
+        String saidaJson = """
+                {
+                  "idEvento": "cam01-SAI-999",
+                  "tipo": "SAIDA",
+                  "placa": "XYZ9K88",
+                  "timestamp": "2026-04-01T15:30:00-03:00",
+                  "idCamera": "CAM-01"
+                }
+                """;
+
+        mockMvc.perform(post("/api/eventos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(saidaJson))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("FINALIZADO"));
+    }
+
+    @Test
+    @DisplayName("Deve marcar como INCONSISTENTE quando houver SAIDA sem ENTRADA")
+    void deveMarcarComoInconsistente() throws Exception {
+        String json = """
+                {
+                  "idEvento": "cam01-SAI-ERR",
+                  "tipo": "SAIDA",
+                  "placa": "PLACA-NOVA",
+                  "timestamp": "2026-04-01T15:30:00-03:00",
+                  "idCamera": "CAM-01"
+                }
+                """;
+
+        mockMvc.perform(post("/api/eventos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("INCONSISTENTE"));
+    }
+
+    @Test
+    @DisplayName("Deve retornar 200 quando o idEvento já foi processado")
+    void deveRetornar200ParaDuplicata() throws Exception {
+        String json = """
+                {
+                  "idEvento": "cam01-DUP-123",
+                  "tipo": "ENTRADA",
+                  "placa": "ABC1D23",
+                  "timestamp": "2026-04-01T14:30:00-03:00",
+                  "idCamera": "CAM-01"
+                }
+                """;
+
+        // Primeiro envio
+        mockMvc.perform(post("/api/eventos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isCreated());
+
+        // Segundo envio (Duplicado)
+        mockMvc.perform(post("/api/eventos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Evento já processado anteriormente"));
+    }
+
+    @Test
+    @DisplayName("Deve retornar 400 quando campos obrigatorios estiverem ausentes")
+    void deveRetornar400QuandoCamposAusentes() throws Exception {
+        String json = "{}"; // Payload vazio
+
+        mockMvc.perform(post("/api/eventos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isBadRequest());
+    }
+}

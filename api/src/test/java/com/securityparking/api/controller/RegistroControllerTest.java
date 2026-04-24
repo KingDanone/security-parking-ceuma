@@ -1,0 +1,86 @@
+package com.securityparking.api.controller;
+
+import com.securityparking.api.model.Registro;
+import com.securityparking.api.model.StatusRegistro;
+import com.securityparking.api.model.TipoEvento;
+import com.securityparking.api.repository.RegistroRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class RegistroControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private RegistroRepository repository;
+
+    @BeforeEach
+    void setup() {
+        repository.deleteAll();
+        
+        repository.saveAll(List.of(
+            Registro.builder()
+                .idEvento("EV-1")
+                .tipo(TipoEvento.ENTRADA)
+                .placa("ABC1D23")
+                .timestamp(OffsetDateTime.now().minusHours(2))
+                .idCamera("CAM-1")
+                .status(StatusRegistro.EM_ANDAMENTO)
+                .build(),
+            Registro.builder()
+                .idEvento("EV-2")
+                .tipo(TipoEvento.ENTRADA)
+                .placa("XYZ9K88")
+                .timestamp(OffsetDateTime.now().minusHours(1))
+                .idCamera("CAM-1")
+                .status(StatusRegistro.FINALIZADO)
+                .timestampSaida(OffsetDateTime.now())
+                .duracaoMinutos(60L)
+                .build()
+        ));
+    }
+
+    @Test
+    @DisplayName("Deve listar todos os registros")
+    void deveListarTodosOsRegistros() throws Exception {
+        mockMvc.perform(get("/api/registros"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    @DisplayName("Deve listar apenas registros ativos")
+    void deveListarRegistrosAtivos() throws Exception {
+        mockMvc.perform(get("/api/registros/ativos"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].placa").value("ABC1D23"));
+    }
+
+    @Test
+    @DisplayName("Deve filtrar registros por placa")
+    void deveFiltrarPorPlaca() throws Exception {
+        mockMvc.perform(get("/api/registros").param("placa", "XYZ9K88"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].idEvento").value("EV-2"));
+    }
+}
