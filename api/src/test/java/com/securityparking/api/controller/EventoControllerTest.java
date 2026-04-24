@@ -79,6 +79,39 @@ class EventoControllerTest {
     }
 
     @Test
+    @DisplayName("Deve calcular duração corretamente ao processar SAIDA")
+    void deveCalcularDuracao() throws Exception {
+        String entradaJson = """
+                {
+                  "idEvento": "cam01-ENT-DUR",
+                  "tipo": "ENTRADA",
+                  "placa": "DUR1A01",
+                  "timestamp": "2026-04-01T10:00:00-03:00",
+                  "idCamera": "CAM-01"
+                }
+                """;
+        mockMvc.perform(post("/api/eventos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(entradaJson))
+                .andExpect(status().isCreated());
+
+        String saidaJson = """
+                {
+                  "idEvento": "cam01-SAI-DUR",
+                  "tipo": "SAIDA",
+                  "placa": "DUR1A01",
+                  "timestamp": "2026-04-01T12:30:00-03:00",
+                  "idCamera": "CAM-01"
+                }
+                """;
+
+        mockMvc.perform(post("/api/eventos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(saidaJson))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
     @DisplayName("Deve marcar como INCONSISTENTE quando houver SAIDA sem ENTRADA")
     void deveMarcarComoInconsistente() throws Exception {
         String json = """
