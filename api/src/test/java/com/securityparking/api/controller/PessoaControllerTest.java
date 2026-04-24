@@ -114,4 +114,18 @@ class PessoaControllerTest {
         mockMvc.perform(get("/api/pessoas"))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    @DisplayName("Deve retornar 404 ao vincular veículo de pessoa inexistente")
+    void deveRetornar404ParaPessoaInexistente() throws Exception {
+        mockMvc.perform(post("/api/pessoas/99999/veiculos/ABC1D23"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Deve retornar 404 ao vincular role de pessoa inexistente")
+    void deveRetornar404ParaRoleEInexistente() throws Exception {
+        mockMvc.perform(post("/api/pessoas/99999/roles/1"))
+                .andExpect(status().isNotFound());
+    }
 }

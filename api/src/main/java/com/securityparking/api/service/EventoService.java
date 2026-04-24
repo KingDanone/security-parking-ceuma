@@ -33,6 +33,13 @@ public class EventoService {
     }
 
     private EventoResponseDTO processarEntrada(EventoRequestDTO request) {
+        Optional<Registro> sessaoAtiva = repository.findFirstByPlacaAndStatusOrderByTimestampDesc(
+                request.placa(), StatusRegistro.EM_ANDAMENTO);
+        
+        if (sessaoAtiva.isPresent()) {
+            return new EventoResponseDTO("Veículo já está dentro do estacionamento", request.idEvento(), "DUPLICADO");
+        }
+        
         Registro registro = Registro.builder()
                 .idEvento(request.idEvento())
                 .tipo(TipoEvento.ENTRADA)

@@ -1,13 +1,15 @@
 package com.securityparking.api.controller;
 
+import com.securityparking.api.repository.RegistroRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.http.MediaType;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -20,6 +22,14 @@ class EventoControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private RegistroRepository registroRepository;
+
+    @BeforeEach
+    void setup() {
+        registroRepository.deleteAll();
+    }
 
     @Test
     @DisplayName("Deve processar evento de ENTRADA com sucesso")
@@ -205,5 +215,38 @@ class EventoControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Deve ignorar ENTRADA duplicada para veículo já dentro")
+    void deveIgnorarEntradaDuplicada() throws Exception {
+        String entradaJson = """
+                {
+                  "idEvento": "cam01-ENT-DUP-001",
+                  "tipo": "ENTRADA",
+                  "placa": "DUP1A01",
+                  "timestamp": "2026-04-01T14:30:00-03:00",
+                  "idCamera": "CAM-01"
+                }
+                """;
+        mockMvc.perform(post("/api/eventos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(entradaJson))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("EM_ANDAMENTO"));
+
+        String entradaDuplicadaJson = """
+                {
+                  "idEvento": "cam01-ENT-DUP-002",
+                  "tipo": "ENTRADA",
+                  "placa": "DUP1A01",
+                  "timestamp": "2026-04-01T14:35:00-03:00",
+                  "idCamera": "CAM-01"
+                }
+                """;
+        mockMvc.perform(post("/api/eventos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(entradaDuplicadaJson))
+                .andExpect(jsonPath("$.status").value("DUPLICADO"));
     }
 }

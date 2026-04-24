@@ -20,7 +20,7 @@ public class EventoController {
     public ResponseEntity<EventoResponseDTO> processarEvento(@RequestBody @Valid EventoRequestDTO request) {
         EventoResponseDTO response = service.processar(request);
 
-        if (response.message().contains("já processado")) {
+        if (response.message().contains("já processado") || response.message().contains("DUPLICADO")) {
             return ResponseEntity.ok(response);
         }
 
