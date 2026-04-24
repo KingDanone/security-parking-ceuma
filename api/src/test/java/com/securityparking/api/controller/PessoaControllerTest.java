@@ -128,4 +128,20 @@ class PessoaControllerTest {
         mockMvc.perform(post("/api/pessoas/99999/roles/1"))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    @DisplayName("Deve retornar 409 ao tentar vincular veículo já vinculado")
+    void deveRetornar409ParaVinculoDuplicado() throws Exception {
+        com.securityparking.api.model.Pessoa p = com.securityparking.api.model.Pessoa.builder().nome("João").build();
+        p = pessoaRepository.save(p);
+
+        com.securityparking.api.model.Veiculo v = com.securityparking.api.model.Veiculo.builder().placa("CON1LICT").modelo("Gol").build();
+        veiculoRepository.save(v);
+
+        mockMvc.perform(post("/api/pessoas/" + p.getId() + "/veiculos/CON1LICT"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/pessoas/" + p.getId() + "/veiculos/CON1LICT"))
+                .andExpect(status().isConflict());
+    }
 }

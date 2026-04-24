@@ -1,16 +1,13 @@
 package com.securityparking.api.controller;
 
-import com.securityparking.api.model.Registro;
-import com.securityparking.api.model.StatusRegistro;
-import com.securityparking.api.model.TipoEvento;
-import com.securityparking.api.repository.RegistroRepository;
+import com.securityparking.api.model.*;
+import com.securityparking.api.repository.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -31,31 +28,54 @@ class RegistroControllerTest {
 
     @Autowired
     private RegistroRepository repository;
+    
+    @Autowired
+    private PessoaRepository pessoaRepository;
+    
+    @Autowired
+    private VeiculoRepository veiculoRepository;
+    
+    @Autowired
+    private RoleRepository roleRepository;
 
     @BeforeEach
     void setup() {
         repository.deleteAll();
+        pessoaRepository.deleteAll();
+        veiculoRepository.deleteAll();
+        roleRepository.deleteAll();
         
-        repository.saveAll(List.of(
-            Registro.builder()
-                .idEvento("EV-1")
-                .tipo(TipoEvento.ENTRADA)
-                .placa("ABC1D23")
-                .timestamp(OffsetDateTime.now().minusHours(2))
-                .idCamera("CAM-1")
-                .status(StatusRegistro.EM_ANDAMENTO)
-                .build(),
-            Registro.builder()
-                .idEvento("EV-2")
-                .tipo(TipoEvento.ENTRADA)
-                .placa("XYZ9K88")
-                .timestamp(OffsetDateTime.now().minusHours(1))
-                .idCamera("CAM-1")
-                .status(StatusRegistro.FINALIZADO)
-                .timestampSaida(OffsetDateTime.now())
-                .duracaoMinutos(60L)
-                .build()
-        ));
+        Role role = roleRepository.save(Role.builder().funcao("Aluno").build());
+        
+        Pessoa pessoa = pessoaRepository.save(Pessoa.builder().nome("João").build());
+        pessoa.getRoles().add(role);
+        pessoa = pessoaRepository.save(pessoa);
+        
+        Veiculo veiculo = veiculoRepository.save(Veiculo.builder().placa("ABC1D23").modelo("Gol").build());
+        
+        Registro reg1 = Registro.builder()
+            .idEvento("EV-1")
+            .tipo(TipoEvento.ENTRADA)
+            .placa("ABC1D23")
+            .timestamp(OffsetDateTime.now().minusHours(2))
+            .idCamera("CAM-1")
+            .status(StatusRegistro.EM_ANDAMENTO)
+            .veiculo(veiculo)
+            .pessoa(pessoa)
+            .build();
+        
+        Registro reg2 = Registro.builder()
+            .idEvento("EV-2")
+            .tipo(TipoEvento.ENTRADA)
+            .placa("XYZ9K88")
+            .timestamp(OffsetDateTime.now().minusHours(1))
+            .idCamera("CAM-1")
+            .status(StatusRegistro.FINALIZADO)
+            .timestampSaida(OffsetDateTime.now())
+            .duracaoMinutos(60L)
+            .build();
+        
+        repository.saveAll(List.of(reg1, reg2));
     }
 
     @Test
@@ -101,5 +121,15 @@ class RegistroControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].placa").value("XYZ9K88"))
                 .andExpect(jsonPath("$[1].placa").value("ABC1D23"));
+    }
+    
+    @Test
+    @DisplayName("Deve retornar dados completos com pessoa e roles nos registros ativos")
+    void deveRetornarDadosCompletosComPessoaERoles() throws Exception {
+        mockMvc.perform(get("/api/registros/ativos"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].veiculo.placa").value("ABC1D23"))
+                .andExpect(jsonPath("$[0].pessoa.nome").value("João"))
+                .andExpect(jsonPath("$[0].pessoa.roles[0].funcao").value("Aluno"));
     }
 }
