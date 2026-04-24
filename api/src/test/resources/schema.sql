@@ -40,5 +40,9 @@ CREATE TABLE IF NOT EXISTS registros (
     url_imagem VARCHAR(500),
     status VARCHAR(50) NOT NULL,
     timestamp_saida TIMESTAMP WITH TIME ZONE,
-    duracao_minutos BIGINT
+    duracao_minutos BIGINT,
+    veiculo_placa VARCHAR(255),
+    pessoa_id BIGINT,
+    FOREIGN KEY (veiculo_placa) REFERENCES veiculos(placa),
+    FOREIGN KEY (pessoa_id) REFERENCES pessoas(id)
 );

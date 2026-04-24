@@ -42,4 +42,12 @@ public class Registro {
     private OffsetDateTime timestampSaida;
     
     private Long duracaoMinutos;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "veiculo_placa", referencedColumnName = "placa")
+    private Veiculo veiculo;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pessoa_id")
+    private Pessoa pessoa;
 }
