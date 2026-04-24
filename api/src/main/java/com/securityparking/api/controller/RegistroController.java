@@ -5,6 +5,7 @@ import com.securityparking.api.service.RegistroService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -15,8 +16,10 @@ public class RegistroController {
     private final RegistroService service;
 
     @GetMapping
-    public List<Registro> listarTodos(@RequestParam(required = false) String placa) {
-        return service.listarTodos(placa);
+    public List<Registro> listarTodos(
+            @RequestParam(required = false) String placa,
+            @RequestParam(required = false) LocalDate data) {
+        return service.listarTodos(placa, data);
     }
 
     @GetMapping("/ativos")

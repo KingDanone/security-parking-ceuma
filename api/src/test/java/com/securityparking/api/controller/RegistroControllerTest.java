@@ -83,4 +83,23 @@ class RegistroControllerTest {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].idEvento").value("EV-2"));
     }
+
+    @Test
+    @DisplayName("Deve filtrar registros por data")
+    void deveFiltrarPorData() throws Exception {
+        String data = OffsetDateTime.now().toLocalDate().toString();
+        
+        mockMvc.perform(get("/api/registros").param("data", data))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    @DisplayName("Deve retornar registros ordenados por timestamp decrescente")
+    void deveRetornarOrdenadoDecrescente() throws Exception {
+        mockMvc.perform(get("/api/registros"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].placa").value("XYZ9K88"))
+                .andExpect(jsonPath("$[1].placa").value("ABC1D23"));
+    }
 }

@@ -85,7 +85,7 @@ class EventoControllerTest {
                 {
                   "idEvento": "cam01-SAI-ERR",
                   "tipo": "SAIDA",
-                  "placa": "PLACA-NOVA",
+                  "placa": "XYZ9K88",
                   "timestamp": "2026-04-01T15:30:00-03:00",
                   "idCamera": "CAM-01"
                 }
@@ -129,6 +129,44 @@ class EventoControllerTest {
     @DisplayName("Deve retornar 400 quando campos obrigatorios estiverem ausentes")
     void deveRetornar400QuandoCamposAusentes() throws Exception {
         String json = "{}"; // Payload vazio
+
+        mockMvc.perform(post("/api/eventos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Deve retornar 400 para placa em formato inválido")
+    void deveRetornar400ParaPlacaInvalida() throws Exception {
+        String json = """
+                {
+                  "idEvento": "cam01-TEST-001",
+                  "tipo": "ENTRADA",
+                  "placa": "INV",
+                  "timestamp": "2026-04-01T14:30:00-03:00",
+                  "idCamera": "CAM-01"
+                }
+                """;
+
+        mockMvc.perform(post("/api/eventos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Deve retornar 400 para timestamp no futuro")
+    void deveRetornar400ParaTimestampFuturo() throws Exception {
+        String json = """
+                {
+                  "idEvento": "cam01-TEST-002",
+                  "tipo": "ENTRADA",
+                  "placa": "ABC1D23",
+                  "timestamp": "2099-04-01T14:30:00-03:00",
+                  "idCamera": "CAM-01"
+                }
+                """;
 
         mockMvc.perform(post("/api/eventos")
                 .contentType(MediaType.APPLICATION_JSON)

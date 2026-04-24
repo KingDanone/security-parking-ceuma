@@ -6,6 +6,9 @@ import com.securityparking.api.repository.RegistroRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 
 @Service
@@ -14,9 +17,14 @@ public class RegistroService {
 
     private final RegistroRepository repository;
 
-    public List<Registro> listarTodos(String placa) {
+    public List<Registro> listarTodos(String placa, LocalDate data) {
         if (placa != null && !placa.isBlank()) {
             return repository.findAllByPlacaOrderByTimestampDesc(placa);
+        }
+        if (data != null) {
+            OffsetDateTime startDate = data.atStartOfDay(ZoneOffset.UTC).toOffsetDateTime();
+            OffsetDateTime endDate = data.plusDays(1).atStartOfDay(ZoneOffset.UTC).toOffsetDateTime();
+            return repository.findAllByTimestampBetweenOrderByTimestampDesc(startDate, endDate);
         }
         return repository.findAllByOrderByTimestampDesc();
     }
