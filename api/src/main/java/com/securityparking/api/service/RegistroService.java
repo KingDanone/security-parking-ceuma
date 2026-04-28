@@ -18,7 +18,7 @@ public class RegistroService {
 
     private final RegistroRepository repository;
 
-    public List<RegistroResponseDTO> listarTodos(String placa, LocalDate data) {
+    public List<RegistroResponseDTO> listarTodos(String placa, LocalDate data, int limit) {
         List<Registro> registros;
         if (placa != null && !placa.isBlank()) {
             registros = repository.findAllByPlacaOrderByTimestampDesc(placa);
@@ -29,13 +29,17 @@ public class RegistroService {
         } else {
             registros = repository.findAllByOrderByTimestampDesc();
         }
+        if (limit > 0) {
+            registros = registros.stream().limit(limit).toList();
+        }
         return registros.stream().map(RegistroResponseDTO::fromEntity).toList();
     }
 
-    public List<RegistroResponseDTO> listarAtivos() {
-        return repository.findAllByStatusOrderByTimestampDesc(StatusRegistro.EM_ANDAMENTO)
-            .stream()
-            .map(RegistroResponseDTO::fromEntity)
-            .toList();
+    public List<RegistroResponseDTO> listarAtivos(int limit) {
+        List<Registro> registros = repository.findAllByStatusOrderByTimestampDesc(StatusRegistro.EM_ANDAMENTO);
+        if (limit > 0) {
+            registros = registros.stream().limit(limit).toList();
+        }
+        return registros.stream().map(RegistroResponseDTO::fromEntity).toList();
     }
 }

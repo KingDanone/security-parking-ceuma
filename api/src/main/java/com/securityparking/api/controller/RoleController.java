@@ -4,6 +4,7 @@ import com.securityparking.api.dto.RoleRequestDTO;
 import com.securityparking.api.dto.RoleResponseDTO;
 import com.securityparking.api.service.RoleService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -41,7 +42,9 @@ public class RoleController {
     @GetMapping
     @Operation(summary = "Listar roles", description = "Lista todas as roles cadastradas")
     @ApiResponse(responseCode = "200", description = "Lista de roles")
-    public List<RoleResponseDTO> listar() {
-        return service.listarTodas();
+    public List<RoleResponseDTO> listar(
+            @Parameter(description = "Limitar número de resultados")
+            @RequestParam(required = false, defaultValue = "0") int limit) {
+        return service.listarTodas(limit);
     }
 }

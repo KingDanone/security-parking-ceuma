@@ -4,6 +4,7 @@ import com.securityparking.api.dto.VeiculoRequestDTO;
 import com.securityparking.api.dto.VeiculoSimplesDTO;
 import com.securityparking.api.service.VeiculoService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -45,7 +46,9 @@ public class VeiculoController {
     @GetMapping
     @Operation(summary = "Listar veículos", description = "Lista todos os veículos cadastrados")
     @ApiResponse(responseCode = "200", description = "Lista de veículos")
-    public List<VeiculoSimplesDTO> listar() {
-        return service.listarTodos();
+    public List<VeiculoSimplesDTO> listar(
+            @Parameter(description = "Limitar número de resultados")
+            @RequestParam(required = false, defaultValue = "0") int limit) {
+        return service.listarTodos(limit);
     }
 }

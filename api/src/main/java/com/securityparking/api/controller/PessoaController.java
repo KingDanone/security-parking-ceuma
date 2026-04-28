@@ -5,6 +5,7 @@ import com.securityparking.api.dto.PessoaRequestDTO;
 import com.securityparking.api.dto.PessoaResponseDTO;
 import com.securityparking.api.service.PessoaService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -42,8 +43,10 @@ public class PessoaController {
     @GetMapping
     @Operation(summary = "Listar pessoas", description = "Lista todas as pessoas cadastradas")
     @ApiResponse(responseCode = "200", description = "Lista de pessoas")
-    public List<PessoaResponseDTO> listar() {
-        return service.listarTodas();
+    public List<PessoaResponseDTO> listar(
+            @Parameter(description = "Limitar número de resultados")
+            @RequestParam(required = false, defaultValue = "0") int limit) {
+        return service.listarTodas(limit);
     }
 
     @PostMapping("/{id}/veiculos/{placa}")

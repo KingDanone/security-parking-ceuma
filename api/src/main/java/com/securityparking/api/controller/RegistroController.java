@@ -32,14 +32,19 @@ public class RegistroController {
             @RequestParam(required = false) String placa,
 
             @Parameter(description = "Filtrar por data (formato: yyyy-MM-dd)")
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data) {
-        return service.listarTodos(placa, data);
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
+
+            @Parameter(description = "Limitar número de resultados")
+            @RequestParam(required = false, defaultValue = "0") int limit) {
+        return service.listarTodos(placa, data, limit);
     }
 
     @GetMapping("/ativos")
     @Operation(summary = "Listar registros ativos", description = "Lista veículos atualmente no estacionamento")
     @ApiResponse(responseCode = "200", description = "Lista de registros ativos")
-    public List<RegistroResponseDTO> listarAtivos() {
-        return service.listarAtivos();
+    public List<RegistroResponseDTO> listarAtivos(
+            @Parameter(description = "Limitar número de resultados")
+            @RequestParam(required = false, defaultValue = "0") int limit) {
+        return service.listarAtivos(limit);
     }
 }

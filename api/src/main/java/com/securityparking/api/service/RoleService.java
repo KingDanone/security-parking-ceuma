@@ -23,8 +23,12 @@ public class RoleService {
         return RoleResponseDTO.fromEntity(saved);
     }
 
-    public List<RoleResponseDTO> listarTodas() {
-        return repository.findAll().stream()
+    public List<RoleResponseDTO> listarTodas(int limit) {
+        List<Role> roles = repository.findAll();
+        if (limit > 0) {
+            roles = roles.stream().limit(limit).toList();
+        }
+        return roles.stream()
             .map(RoleResponseDTO::fromEntity)
             .toList();
     }

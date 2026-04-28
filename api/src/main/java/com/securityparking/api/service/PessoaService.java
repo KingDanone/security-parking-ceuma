@@ -29,8 +29,12 @@ public class PessoaService {
         return PessoaResponseDTO.fromEntity(saved);
     }
 
-    public List<PessoaResponseDTO> listarTodas() {
-        return repository.findAll().stream()
+    public List<PessoaResponseDTO> listarTodas(int limit) {
+        List<Pessoa> pessoas = repository.findAll();
+        if (limit > 0) {
+            pessoas = pessoas.stream().limit(limit).toList();
+        }
+        return pessoas.stream()
             .map(PessoaResponseDTO::fromEntity)
             .toList();
     }

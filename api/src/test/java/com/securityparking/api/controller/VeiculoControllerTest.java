@@ -69,4 +69,12 @@ class VeiculoControllerTest {
         mockMvc.perform(get("/api/veiculos"))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    @DisplayName("Deve limitar número de resultados com parâmetro limit")
+    void deveLimitarResultados() throws Exception {
+        mockMvc.perform(get("/api/veiculos").param("limit", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
 }

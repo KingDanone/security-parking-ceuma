@@ -29,8 +29,12 @@ public class VeiculoService {
         return VeiculoSimplesDTO.fromEntity(saved);
     }
 
-    public List<VeiculoSimplesDTO> listarTodos() {
-        return repository.findAll().stream()
+    public List<VeiculoSimplesDTO> listarTodos(int limit) {
+        List<Veiculo> veiculos = repository.findAll();
+        if (limit > 0) {
+            veiculos = veiculos.stream().limit(limit).toList();
+        }
+        return veiculos.stream()
             .map(VeiculoSimplesDTO::fromEntity)
             .toList();
     }

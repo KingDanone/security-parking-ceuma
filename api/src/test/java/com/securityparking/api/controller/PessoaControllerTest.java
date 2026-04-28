@@ -144,4 +144,12 @@ class PessoaControllerTest {
         mockMvc.perform(post("/api/pessoas/" + p.getId() + "/veiculos/CON1LICT"))
                 .andExpect(status().isConflict());
     }
+
+    @Test
+    @DisplayName("Deve limitar número de resultados com parâmetro limit")
+    void deveLimitarResultados() throws Exception {
+        mockMvc.perform(get("/api/pessoas").param("limit", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
 }

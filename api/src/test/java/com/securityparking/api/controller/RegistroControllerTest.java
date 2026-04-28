@@ -132,4 +132,20 @@ class RegistroControllerTest {
                 .andExpect(jsonPath("$[0].pessoa.nome").value("João"))
                 .andExpect(jsonPath("$[0].pessoa.roles[0].funcao").value("Aluno"));
     }
+
+    @Test
+    @DisplayName("Deve limitar número de resultados com parâmetro limit")
+    void deveLimitarResultados() throws Exception {
+        mockMvc.perform(get("/api/registros").param("limit", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    @DisplayName("Deve limitar resultados em registros ativos")
+    void deveLimitarRegistrosAtivos() throws Exception {
+        mockMvc.perform(get("/api/registros/ativos").param("limit", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
 }
